@@ -270,7 +270,7 @@ h1 {
 </style>
 </head>
 <body>
-<button class="mute-btn" id="mute-btn" onclick="Audio8bit.toggleMute()" title="BGM/効果音 オン/オフ">🔊</button>
+<button class="mute-btn" id="mute-btn" onclick="Audio8bit.toggleMute()" title="効果音 オン/オフ">🔊</button>
 <div class="container">
 <h1>いばキャラマスター</h1>
 <p class="subtitle">茨城県32市+7郡の127キャラから出題！</p>
@@ -436,7 +436,7 @@ const Audio8bit = (() => {
     const btn = document.getElementById('mute-btn');
     if (btn) {
       btn.textContent = muted ? '🔇' : '🔊';
-      btn.title = muted ? 'BGM/効果音 オフ（クリックでオン）' : 'BGM/効果音 オン（クリックでオフ）';
+      btn.title = muted ? '効果音 オフ（クリックでオン）' : '効果音 オン（クリックでオフ）';
     }
   }
 
@@ -513,7 +513,6 @@ function renderConfig() {
 
 function startQuiz() {
   Audio8bit.playSFX('start');
-  Audio8bit.startBGM();
   state.mode = document.getElementById('mode-select').value;
   state.questionCount = parseInt(document.getElementById('count-select').value);
   state.questions = makeQuestions(state.questionCount, state.mode);
@@ -602,7 +601,6 @@ function nextQuestion() {
   state.selectedAnswer = null;
   state.currentIndex++;
   if (state.currentIndex >= state.questions.length) {
-    Audio8bit.stopBGM();
     Audio8bit.playSFX('end');
   } else {
     Audio8bit.playSFX('click');
@@ -625,7 +623,7 @@ function renderResult() {
     '<div class="final-score">' + state.score + ' / ' + state.questions.length + '</div>' +
     '<p>正答率: ' + pct + '%</p>' +
     '<p>' + comment + '</p>' +
-    '<button class="restart-btn" onclick="Audio8bit.stopBGM();Audio8bit.playSFX(\'click\');state.questions=[];render()">もう一度</button>' +
+    '<button class="restart-btn" onclick="Audio8bit.playSFX(\'click\');state.questions=[];render()">もう一度</button>' +
     '</div>';
 }
 
