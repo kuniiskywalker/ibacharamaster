@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>茨城県ゆるキャラ当てクイズ</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+  background: linear-gradient(135deg, #fce4a8 0%, #f5b969 50%, #d4732d 100%);
+  min-height: 100vh;
+  padding: 20px;
+  color: #333;
+}
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  background: white;
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+h1 {
+  text-align: center;
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: #b8460e;
+}
+.subtitle {
+  text-align: center;
+  color: #888;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.score-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff5e6;
+  padding: 12px 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+.score-bar .label { color: #b8460e; }
+.score-bar .value { font-size: 18px; color: #d4732d; }
+.character-card {
+  background: linear-gradient(135deg, #fff8ec, #fff);
+  border: 2px solid #f5b969;
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.char-image-wrap {
+  width: 240px;
+  height: 240px;
+  margin: 0 auto 16px;
+  background: white;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fce4a8;
+  padding: 8px;
+  overflow: hidden;
+}
+.char-image-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.char-name-hidden {
+  font-size: 18px;
+  color: #d4732d;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.char-name-revealed {
+  font-size: 20px;
+  color: #b8460e;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.char-description {
+  text-align: left;
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid #fce4a8;
+}
+.question-text {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  margin: 20px 0 12px;
+  color: #333;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.choice-btn {
+  padding: 16px 12px;
+  font-size: 16px;
+  font-weight: 600;
+  background: white;
+  border: 2px solid #f5b969;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: #b8460e;
+}
+.choice-btn:hover:not(:disabled) {
+  background: #fff5e6;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(212,115,45,0.2);
+}
+.choice-btn:disabled { cursor: default; }
+.choice-btn.correct {
+  background: #4caf50;
+  color: white;
+  border-color: #4caf50;
+}
+.choice-btn.wrong {
+  background: #f44336;
+  color: white;
+  border-color: #f44336;
+}
+.feedback {
+  text-align: center;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.feedback.correct { background: #e8f5e9; color: #2e7d32; }
+.feedback.wrong { background: #ffebee; color: #c62828; }
+.next-btn {
+  width: 100%;
+  padding: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #d4732d, #b8460e);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(212,115,45,0.4);
+}
+.result-screen {
+  text-align: center;
+  padding: 40px 20px;
+}
+.result-screen h2 {
+  font-size: 32px;
+  color: #b8460e;
+  margin-bottom: 16px;
+}
+.result-screen .final-score {
+  font-size: 48px;
+  font-weight: 800;
+  color: #d4732d;
+  margin: 20px 0;
+}
+.result-screen p { font-size: 16px; margin-bottom: 12px; color: #666; }
+.restart-btn {
+  margin-top: 24px;
+  padding: 16px 32px;
+  font-size: 17px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #d4732d, #b8460e);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.config-screen {
+  text-align: center;
+  padding: 20px 0;
+}
+.config-screen p { margin: 16px 0 8px; color: #555; }
+.config-screen select, .config-screen input {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #f5b969;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.start-btn {
+  width: 100%;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #d4732d, #b8460e);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.credit {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 11px;
+  color: #999;
+}
+.credit a { color: #b8460e; }
+@media (max-width: 480px) {
+  .choices { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice-btn { padding: 12px 8px; font-size: 14px; }
+  h1 { font-size: 22px; }
+  .char-image-wrap { width: 200px; height: 200px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>茨城県ゆるキャラ当てクイズ</h1>
+<p class="subtitle">32市+7郡の127キャラから出題！</p>
+<div id="app"></div>
+<div class="credit">画像・情報出典：<a href="https://iso-labo.com/labo/mascot/IBARAKIcharacter.html" target="_blank">iso.labo「茨城県（32市7郡）の『ゆるキャラ図鑑』」</a></div>
+</div>
+<script>
+const CHARACTERS = __QUIZ_DATA__;
+const ALL_CITIES = [...new Set(CHARACTERS.map(c => c.city))];
+
+let state = {
+  questionCount: 10,
+  currentIndex: 0,
+  score: 0,
+  questions: [],
+  answered: false,
+  selectedAnswer: null
+};
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function makeQuestions(n) {
+  const shuffled = shuffle(CHARACTERS).slice(0, n);
+  return shuffled.map(c => {
+    const wrongs = shuffle(ALL_CITIES.filter(city => city !== c.city)).slice(0, 3);
+    const choices = shuffle([c.city, ...wrongs]);
+    return { character: c, choices, correct: c.city };
+  });
+}
+
+function renderConfig() {
+  return `
+    <div class="config-screen">
+      <p>出題数を選んでください</p>
+      <select id="count-select">
+        <option value="5">5問</option>
+        <option value="10" selected>10問</option>
+        <option value="20">20問</option>
+        <option value="50">50問</option>
+        <option value="127">全127問</option>
+      </select>
+      <button class="start-btn" onclick="startQuiz()">クイズスタート！</button>
+    </div>`;
+}
+
+function startQuiz() {
+  state.questionCount = parseInt(document.getElementById('count-select').value);
+  state.questions = makeQuestions(state.questionCount);
+  state.currentIndex = 0;
+  state.score = 0;
+  state.answered = false;
+  render();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.currentIndex];
+  const c = q.character;
+  return `
+    <div class="score-bar">
+      <span class="label">第${state.currentIndex + 1} / ${state.questions.length}問</span>
+      <span class="value">スコア: ${state.score}</span>
+    </div>
+    <div class="character-card">
+      <div class="char-image-wrap">
+        <img src="${c.image}" alt="ゆるキャラ" onerror="this.style.display='none'">
+      </div>
+      <div class="${state.answered ? 'char-name-revealed' : 'char-name-hidden'}">
+        ${state.answered ? '「' + c.name + '」' : '?「' + c.name + '」?'}
+      </div>
+      <div class="char-description">${escapeHtml(c.description || '（詳細不明）')}</div>
+    </div>
+    <div class="question-text">このキャラはどこの市町村のキャラ？</div>
+    <div class="choices">
+      ${q.choices.map((city, i) => {
+        let cls = 'choice-btn';
+        if (state.answered) {
+          if (city === q.correct) cls += ' correct';
+          else if (city === state.selectedAnswer) cls += ' wrong';
+        }
+        return `<button class="${cls}" ${state.answered ? 'disabled' : ''} onclick="selectAnswer('${city.replace(/'/g, "\\'")}')">${city}</button>`;
+      }).join('')}
+    </div>
+    ${state.answered ? `
+      <div class="feedback ${state.selectedAnswer === q.correct ? 'correct' : 'wrong'}">
+        ${state.selectedAnswer === q.correct ? '正解！🎉' : '不正解…正解は「' + q.correct + '」'}
+      </div>
+      <button class="next-btn" onclick="nextQuestion()">
+        ${state.currentIndex < state.questions.length - 1 ? '次の問題 →' : '結果を見る'}
+      </button>
+    ` : ''}
+  `;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function selectAnswer(city) {
+  if (state.answered) return;
+  state.selectedAnswer = city;
+  state.answered = true;
+  const q = state.questions[state.currentIndex];
+  if (city === q.correct) state.score++;
+  render();
+}
+
+function nextQuestion() {
+  state.answered = false;
+  state.selectedAnswer = null;
+  state.currentIndex++;
+  render();
+}
+
+function renderResult() {
+  const pct = Math.round(state.score / state.questions.length * 100);
+  let comment = '';
+  if (pct === 100) comment = '完璧！茨城マスターです！🏆';
+  else if (pct >= 80) comment = 'すごい！茨城通ですね！✨';
+  else if (pct >= 60) comment = 'なかなかです！👍';
+  else if (pct >= 40) comment = 'もう少し！再チャレンジしよう！💪';
+  else comment = '茨城のゆるキャラ、もっと知ってみよう！🌱';
+  return `
+    <div class="result-screen">
+      <h2>クイズ終了！</h2>
+      <div class="final-score">${state.score} / ${state.questions.length}</div>
+      <p>正答率: ${pct}%</p>
+      <p>${comment}</p>
+      <button class="restart-btn" onclick="state.questions=[];render()">もう一度</button>
+    </div>`;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (state.questions.length === 0) {
+    app.innerHTML = renderConfig();
+  } else if (state.currentIndex >= state.questions.length) {
+    app.innerHTML = renderResult();
+  } else {
+    app.innerHTML = renderQuestion();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
